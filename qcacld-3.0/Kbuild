@@ -2177,7 +2177,8 @@ HTT_DIR :=      core/dp/htt
 HTT_INC :=      -I$(WLAN_ROOT)/$(HTT_DIR)
 
 ifneq (y,$(filter y,$(CONFIG_LITHIUM) $(CONFIG_BERYLLIUM)))
-HTT_OBJS := $(HTT_DIR)/htt_tx.o \
+HTT_OBJS := $(HTT_DIR)/htt_tx_resume_shim.o \
+             $(HTT_DIR)/htt_tx.o \
             $(HTT_DIR)/htt.o \
             $(HTT_DIR)/htt_t2h.o \
             $(HTT_DIR)/htt_h2t.o \

@@ -59,3 +59,18 @@
 #define WLAN_SCHED_REDUCTION_LIMIT 0
 #define WMI_MULTI_MAC_SVC 1
 #define __linux__ 1
+
+/* CREEK_TRANSLATED_CPPFLAGS: mainline kbuild ignores `cppflags-y`, which this tree uses for
+ * its feature defines (Kbuild:3167 `cppflags-y += -DFEATURE_RUNTIME_PM`, :3306
+ * `cppflags-$(CONFIG_QCACLD_WLAN_LFR3) += -DWLAN_FEATURE_ROAM_OFFLOAD`, ...). A plain
+ * `make M=` build therefore compiles half the feature set. These mirror the unconditional
+ * `cppflags-y` line plus the two conditional ones the creek profile enables. */
+#ifndef FEATURE_RUNTIME_PM
+#define FEATURE_RUNTIME_PM
+#endif
+#ifndef WLAN_FEATURE_ROAM_OFFLOAD
+#define WLAN_FEATURE_ROAM_OFFLOAD
+#endif
+#ifndef WLAN_FEATURE_CONNECTIVITY_LOGGING
+#define WLAN_FEATURE_CONNECTIVITY_LOGGING
+#endif
