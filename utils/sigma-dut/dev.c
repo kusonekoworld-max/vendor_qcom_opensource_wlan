@@ -84,7 +84,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 	int num_disconnected = 0;
 	int tod = -1;
 
-	strlcpy(resp, "ServerCertTrustResult,Accepted", sizeof(resp));
+	strscpy(resp, "ServerCertTrustResult,Accepted", sizeof(resp));
 
 	if (strcasecmp(val, "Accept") != 0 && strcasecmp(val, "Reject") != 0) {
 		sigma_dut_print(dut, DUT_MSG_INFO,
@@ -94,35 +94,35 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 
 	snprintf(buf, sizeof(buf), "%s/uosc-disabled", sigma_cert_path);
 	if (file_exists(buf)) {
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,OverrideNotAllowed,Reason,UOSC disabled on device",
 			sizeof(resp));
 		goto done;
 	}
 
 	if (!dut->server_cert_hash[0]) {
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,OverrideNotAllowed,Reason,No server certificate stored",
 			sizeof(resp));
 		goto done;
 	}
 
 	if (dut->sta_tod_policy) {
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,OverrideNotAllowed,Reason,TOD policy",
 			sizeof(resp));
 		goto done;
 	}
 
 	if (dut->server_cert_tod == 1) {
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,OverrideNotAllowed,Reason,TOD-STRICT policy in received server certificate",
 			sizeof(resp));
 		goto done;
 	}
 
 	if (strcasecmp(val, "Accept") != 0) {
-		strlcpy(resp, "ServerCertTrustResult,Rejected", sizeof(resp));
+		strscpy(resp, "ServerCertTrustResult,Rejected", sizeof(resp));
 		goto done;
 	}
 
@@ -130,7 +130,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 		 dut->server_cert_hash);
 	if (set_network_quoted(get_station_ifname(dut), dut->infra_network_id,
 			       "ca_cert", buf) < 0) {
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,OverrideNotAllowed,Reason,Could not configure server certificate hash for the network profile",
 			sizeof(resp));
 		goto done;
@@ -140,7 +140,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 			"domain_match", "NULL") < 0 ||
 	    set_network(get_station_ifname(dut), dut->infra_network_id,
 			"domain_suffix_match", "NULL") < 0) {
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,OverrideNotAllowed,Reason,Could not clear domain matching rules",
 			sizeof(resp));
 		goto done;
@@ -153,7 +153,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 				"network id %d on %s",
 				dut->infra_network_id,
 				get_station_ifname(dut));
-		strlcpy(resp,
+		strscpy(resp,
 			"ServerCertTrustResult,Accepted,Result,Could not request reconnection",
 			sizeof(resp));
 		goto done;
@@ -176,7 +176,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 
 		res = get_wpa_cli_events(dut, ctrl, events, buf, sizeof(buf));
 		if (res < 0) {
-			strlcpy(resp,
+			strscpy(resp,
 				"ServerCertTrustResult,Accepted,Result,Association did not complete",
 				sizeof(resp));
 			goto done;
@@ -204,7 +204,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 		}
 
 		if (strstr(buf, "CTRL-EVENT-EAP-TLS-CERT-ERROR")) {
-			strlcpy(resp,
+			strscpy(resp,
 				"ServerCertTrustResult,Accepted,Result,TLS server certificate validation failed with updated profile",
 				sizeof(resp));
 			goto done;
@@ -214,7 +214,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 			num_disconnected++;
 
 			if (num_disconnected > 2) {
-				strlcpy(resp,
+				strscpy(resp,
 					"ServerCertTrustResult,Accepted,Result,Connection failed",
 					sizeof(resp));
 				goto done;
@@ -228,7 +228,7 @@ static enum sigma_cmd_result sta_server_cert_trust(struct sigma_dut *dut,
 						dut->sta_tod_policy, tod);
 				dut->sta_tod_policy = tod;
 			}
-			strlcpy(resp,
+			strscpy(resp,
 				"ServerCertTrustResult,Accepted,Result,Connected",
 				sizeof(resp));
 			break;
@@ -579,7 +579,7 @@ enum sigma_cmd_result dev_start_test_log(struct sigma_dut *dut,
 		fclose(supp_log);
 	}
 
-	strlcpy(dut->dev_start_test_runtime_id, val,
+	strscpy(dut->dev_start_test_runtime_id, val,
 		sizeof(dut->dev_start_test_runtime_id));
 	sigma_dut_print(dut, DUT_MSG_DEBUG, "Runtime_ID %s",
 			dut->dev_start_test_runtime_id);

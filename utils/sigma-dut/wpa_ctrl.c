@@ -191,7 +191,7 @@ try_again:
 #endif /* ANDROID */
 
 	ctrl->dest.sun_family = AF_UNIX;
-	res = os_strlcpy(ctrl->dest.sun_path, ctrl_path,
+	res = os_strscpy(ctrl->dest.sun_path, ctrl_path,
 			 sizeof(ctrl->dest.sun_path));
 	if (res >= sizeof(ctrl->dest.sun_path)) {
 		close(ctrl->s);
@@ -304,7 +304,7 @@ int wpa_ctrl_request(struct wpa_ctrl *ctrl, const char *cmd, size_t cmd_len,
 			return -1;
 		_cmd = cmd_buf;
 		pos = cmd_buf;
-		os_strlcpy(pos, ctrl->cookie, _cmd_len);
+		os_strscpy(pos, ctrl->cookie, _cmd_len);
 		pos += os_strlen(ctrl->cookie);
 		*pos++ = ' ';
 		os_memcpy(pos, cmd, cmd_len);

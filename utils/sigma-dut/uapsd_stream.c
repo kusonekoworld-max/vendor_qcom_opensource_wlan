@@ -926,7 +926,7 @@ static void create_apts_pkt(int msg, unsigned int txbuf[], size_t txbuf_len,
 	txbuf[5] = 0;
 	txbuf[9] = s->sta_id;
 	txbuf[10] = t->cmd;
-	strlcpy((char *) &txbuf[11], t->name,
+	strscpy((char *) &txbuf[11], t->name,
 		txbuf_len - sizeof(txbuf[0]) * 11);
 }
 
@@ -1350,7 +1350,7 @@ static void create_apts_hello_pkt(int msg, unsigned int *txbuf,
 	txbuf[8] = t->param2;
 	txbuf[9] = t->param3;
 	txbuf[10] = t->cmd;
-	strlcpy((char *) &txbuf[11], t->name,
+	strscpy((char *) &txbuf[11], t->name,
 		txbuf_len - sizeof(txbuf[0]) * 11);
 	printf("create_apts_hello_pkt (%s) %d\n", t->name, t->cmd);
 }

@@ -846,7 +846,7 @@ static void set_host_name(struct sigma_dut *dut)
 	FILE *f;
 	size_t len;
 
-	strlcpy(dut->host_name, "no_name", sizeof(dut->host_name));
+	strscpy(dut->host_name, "no_name", sizeof(dut->host_name));
 	f = popen("hostname", "r");
 	if (!f)
 		return;

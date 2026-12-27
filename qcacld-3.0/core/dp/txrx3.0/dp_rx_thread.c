@@ -534,7 +534,7 @@ static void dp_rx_thread_gro_flush(struct dp_rx_thread *rx_thread,
 	dp_debug("flushing packets for thread %u", rx_thread->id);
 
 	local_bh_disable();
-	dp_rx_napi_gro_flush(&rx_thread->napi, gro_flush_code);
+	dp_rx_napi_gro_flush(&rx_thread->napi);
 	local_bh_enable();
 
 	rx_thread->stats.gro_flushes++;

@@ -169,7 +169,7 @@ static enum sigma_cmd_result cmd_device_get_info(struct sigma_dut *dut,
 			drvinfo.cmd = ETHTOOL_GDRVINFO;
 
 			memset(&ifr, 0, sizeof(ifr));
-			strlcpy(ifr.ifr_name, get_main_ifname(dut),
+			strscpy(ifr.ifr_name, get_main_ifname(dut),
 				sizeof(ifr.ifr_name));
 
 			fd = socket(AF_INET, SOCK_DGRAM, 0);
@@ -179,7 +179,7 @@ static enum sigma_cmd_result cmd_device_get_info(struct sigma_dut *dut,
 			if (fd >= 0) {
 				ifr.ifr_data = (void *) &drvinfo;
 				if (ioctl(fd, SIOCETHTOOL, &ifr) == 0)
-					strlcpy(host_fw_ver, drvinfo.fw_version,
+					strscpy(host_fw_ver, drvinfo.fw_version,
 						sizeof(host_fw_ver));
 				close(fd);
 			}

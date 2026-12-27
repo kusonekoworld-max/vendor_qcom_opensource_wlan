@@ -385,7 +385,7 @@ size_t convert_mac_addr_to_ipv6_linklocal(const u8 *mac_addr, u8 *ipv6)
 
 #ifndef ANDROID
 
-size_t strlcpy(char *dest, const char *src, size_t siz)
+size_t strscpy(char *dest, const char *src, size_t siz)
 {
 	const char *s = src;
 	size_t left = siz;
@@ -1171,7 +1171,7 @@ int wcn_driver_cmd(const char *ifname, char *buf)
 
 	memset(&ifr, 0, sizeof(ifr));
 	memset(&priv_cmd, 0, sizeof(priv_cmd));
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	buf_len = strlen(buf);
 	priv_cmd.buf = buf;
 	priv_cmd.used_len = buf_len;

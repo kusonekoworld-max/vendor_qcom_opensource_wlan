@@ -1453,7 +1453,7 @@ size_t convert_mac_addr_to_ipv6_linklocal(const u8 *mac_addr, u8 *ipv6);
 int snprintf_error(size_t size, int res);
 
 #ifndef ANDROID
-size_t strlcpy(char *dest, const char *src, size_t siz);
+size_t strscpy(char *dest, const char *src, size_t siz);
 size_t strlcat(char *dst, const char *str, size_t size);
 #endif /* ANDROID */
 void hex_dump(struct sigma_dut *dut, u8 *data, size_t len);

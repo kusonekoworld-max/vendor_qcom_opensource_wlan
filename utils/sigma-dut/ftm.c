@@ -720,7 +720,7 @@ lowi_cmd_sta_reset_ptksa_cache(struct sigma_dut *dut, struct sigma_conn *conn,
 			break;
 		pos++;
 
-		strlcpy(bssid, pos, sizeof(bssid));
+		strscpy(bssid, pos, sizeof(bssid));
 		snprintf(req, sizeof(req), "PASN_DEAUTH bssid=%s", bssid);
 		wpa_command(intf, req);
 	}

@@ -356,10 +356,10 @@ static int p2p_group_add(struct sigma_dut *dut, const char *ifname,
 	if (grp == NULL)
 		return -1;
 	memset(grp, 0, sizeof(*grp));
-	strlcpy(grp->ifname, ifname, IFNAMSIZ);
+	strscpy(grp->ifname, ifname, IFNAMSIZ);
 	grp->go = go;
-	strlcpy(grp->grpid, grpid, P2P_GRP_ID_LEN);
-	strlcpy(grp->ssid, ssid, sizeof(grp->ssid));
+	strscpy(grp->grpid, grpid, P2P_GRP_ID_LEN);
+	strscpy(grp->ssid, ssid, sizeof(grp->ssid));
 
 	grp->next = dut->groups;
 	dut->groups = grp;
@@ -416,7 +416,7 @@ static struct wfa_cs_p2p_group * p2p_group_get(struct sigma_dut *dut,
 		return NULL;
 	memcpy(go_dev_addr, grpid, pos - grpid);
 	go_dev_addr[pos - grpid] = '\0';
-	strlcpy(ssid, pos + 1, sizeof(ssid));
+	strscpy(ssid, pos + 1, sizeof(ssid));
 	ssid[sizeof(ssid) - 1] = '\0';
 	printf("Trying to find suitable interface for group: go_dev_addr='%s' "
 	       "grpid='%s'\n", go_dev_addr, grpid);
@@ -1683,7 +1683,7 @@ static enum sigma_cmd_result cmd_sta_wps_read_pin(struct sigma_dut *dut,
 	    get_wps_pin_from_mac(dut, addr, pin, sizeof(pin)) < 0) {
 		sigma_dut_print(dut, DUT_MSG_DEBUG,
 				"Failed to calculate PIN from MAC, use default");
-		strlcpy(pin, "12345670", sizeof(pin));
+		strscpy(pin, "12345670", sizeof(pin));
 	}
 
 	if (grpid) {
@@ -1700,7 +1700,7 @@ static enum sigma_cmd_result cmd_sta_wps_read_pin(struct sigma_dut *dut,
 		}
 	}
 
-	strlcpy(dut->wps_pin, pin, sizeof(dut->wps_pin));
+	strscpy(dut->wps_pin, pin, sizeof(dut->wps_pin));
 	dut->wps_method = WFA_CS_WPS_PIN_DISPLAY;
 done:
 	snprintf(resp, sizeof(resp), "PIN,%s", pin);
@@ -1732,7 +1732,7 @@ static enum sigma_cmd_result cmd_sta_wps_read_label(struct sigma_dut *dut,
 		}
 	}
 
-	strlcpy(dut->wps_pin, pin, sizeof(dut->wps_pin));
+	strscpy(dut->wps_pin, pin, sizeof(dut->wps_pin));
 	dut->wps_method = WFA_CS_WPS_PIN_LABEL;
 	snprintf(resp, sizeof(resp), "LABEL,%s", pin);
 	send_resp(dut, conn, SIGMA_COMPLETE, resp);
@@ -1765,7 +1765,7 @@ static enum sigma_cmd_result cmd_sta_wps_enter_pin(struct sigma_dut *dut,
 		}
 	}
 
-	strlcpy(dut->wps_pin, pin, sizeof(dut->wps_pin));
+	strscpy(dut->wps_pin, pin, sizeof(dut->wps_pin));
 	dut->wps_pin[sizeof(dut->wps_pin) - 1] = '\0';
 	dut->wps_method = WFA_CS_WPS_PIN_KEYPAD;
 

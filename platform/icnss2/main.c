@@ -902,8 +902,7 @@ static int icnss_get_temperature(struct icnss_priv *priv, int *temp)
 	icnss_pr_dbg("Thermal Sensor is %s\n", tsens);
 	thermal_dev = thermal_zone_get_zone_by_name(tsens);
 	if (IS_ERR_OR_NULL(thermal_dev)) {
-		icnss_pr_err("Fail to get thermal zone. ret: %d",
-			     PTR_ERR(thermal_dev));
+		icnss_pr_err("Fail to get thermal zone. ret: %ld", PTR_ERR(thermal_dev));
 		return PTR_ERR(thermal_dev);
 	}
 
@@ -1459,7 +1458,7 @@ static int icnss_driver_event_fw_ready_ind(struct icnss_priv *priv, void *data)
 	if (!priv)
 		return -ENODEV;
 
-	del_timer(&priv->recovery_timer);
+	timer_delete(&priv->recovery_timer);
 	set_bit(ICNSS_FW_READY, &priv->state);
 	clear_bit(ICNSS_MODE_ON, &priv->state);
 	atomic_set(&priv->soc_wake_ref_count, 0);
@@ -1760,7 +1759,7 @@ static int icnss_event_soc_wake_release(struct icnss_priv *priv, void *data)
 
 	if (atomic_dec_if_positive(&priv->soc_wake_ref_count)) {
 		icnss_pr_soc_wake("Wake release not called. Ref count: %d",
-				  priv->soc_wake_ref_count);
+				  atomic_read(&priv->soc_wake_ref_count));
 		return 0;
 	}
 
@@ -2469,7 +2468,7 @@ static int icnss_wpss_notifier_nb(struct notifier_block *nb,
 
 
 	if (priv->wpss_self_recovery_enabled)
-		del_timer(&priv->wpss_ssr_timer);
+		timer_delete(&priv->wpss_ssr_timer);
 
 	priv->is_ssr = true;
 
@@ -2618,7 +2617,7 @@ static int icnss_wpss_early_ssr_register_notifier(struct icnss_priv *priv)
 	priv->wpss_early_ssr_nb.notifier_call = icnss_wpss_early_notifier_nb;
 
 	priv->wpss_early_notify_handler =
-		qcom_register_early_ssr_notifier("wpss",
+		qcom_register_ssr_notifier("wpss",
 						 &priv->wpss_early_ssr_nb);
 
 	if (IS_ERR_OR_NULL(priv->wpss_early_notify_handler)) {
@@ -2823,7 +2822,7 @@ static void icnss_wpss_early_ssr_unregister_notifier(struct icnss_priv *priv)
 	if (IS_ERR_OR_NULL(priv->wpss_early_notify_handler))
 		return;
 
-	qcom_unregister_early_ssr_notifier(priv->wpss_early_notify_handler,
+	qcom_unregister_ssr_notifier(priv->wpss_early_notify_handler,
 					   &priv->wpss_early_ssr_nb);
 	priv->wpss_early_notify_handler = NULL;
 }
@@ -2862,7 +2861,7 @@ static void icnss_pdr_notifier_cb(int state, char *service_path, void *priv_cb)
 	if (!priv)
 		return;
 
-	icnss_pr_dbg("PD service notification: 0x%lx state: 0x%lx\n",
+	icnss_pr_dbg("PD service notification: 0x%x state: 0x%lx\n",
 		     state, priv->state);
 
 	switch (state) {
@@ -3001,7 +3000,7 @@ static void *icnss_create_ramdump_device(struct icnss_priv *priv, const char *de
 
 	snprintf(ramdump_info->name, ARRAY_SIZE(ramdump_info->name), "icnss_%s", dev_name);
 
-	ramdump_info->minor = ida_simple_get(&rd_minor_id, 0, RAMDUMP_NUM_DEVICES, GFP_KERNEL);
+	ramdump_info->minor = ida_alloc_range(&rd_minor_id, 0, RAMDUMP_NUM_DEVICES - 1, GFP_KERNEL);
 	if (ramdump_info->minor < 0) {
 		icnss_pr_err("%s: No more minor numbers left! rc:%d\n", __func__,
 			     ramdump_info->minor);
@@ -3022,7 +3021,7 @@ static void *icnss_create_ramdump_device(struct icnss_priv *priv, const char *de
 	return (void *)ramdump_info;
 
 fail_device_create:
-	ida_simple_remove(&rd_minor_id, ramdump_info->minor);
+	ida_free(&rd_minor_id, ramdump_info->minor);
 fail_out_of_minors:
 	kfree(ramdump_info);
 	return ERR_PTR(ret);
@@ -3674,10 +3673,10 @@ int icnss_get_soc_info(struct device *dev, struct icnss_soc_info *info)
 	info->fw_version = priv->fw_version_info.fw_version;
 	fw_build_timestamp = priv->fw_version_info.fw_build_timestamp;
 	fw_build_timestamp[WLFW_MAX_TIMESTAMP_LEN] = '\0';
-	strlcpy(info->fw_build_timestamp,
+	strscpy(info->fw_build_timestamp,
 		priv->fw_version_info.fw_build_timestamp,
 		WLFW_MAX_TIMESTAMP_LEN + 1);
-	strlcpy(info->fw_build_id, priv->fw_build_id,
+	strscpy(info->fw_build_id, priv->fw_build_id,
 	        ICNSS_WLFW_MAX_BUILD_ID_LEN + 1);
 	info->rd_card_chain_cap = priv->rd_card_chain_cap;
 	info->phy_he_channel_width_cap = priv->phy_he_channel_width_cap;
@@ -4089,7 +4088,7 @@ int icnss_smmu_map(struct device *dev,
 	priv->smmu_iova_ipa_current = iova + len;
 	*iova_addr = (uint32_t)(iova + paddr - rounddown(paddr, PAGE_SIZE));
 
-	icnss_pr_dbg("IOVA addr mapped to physical addr %lx\n", *iova_addr);
+	icnss_pr_dbg("IOVA addr mapped to physical addr %x\n", *iova_addr);
 	return 0;
 }
 EXPORT_SYMBOL(icnss_smmu_map);
@@ -4652,7 +4651,7 @@ static int icnss_resource_parse(struct icnss_priv *priv)
 			ret = -ENOMEM;
 			goto put_clk;
 		}
-		icnss_pr_dbg("MSI Addr pa: %pa, iova: 0x%pK\n",
+		icnss_pr_dbg("MSI Addr pa: %pa, iova: 0x%llx\n",
 			     &priv->msi_addr_pa,
 			     priv->msi_addr_iova);
 
@@ -5223,7 +5222,7 @@ static void icnss_destroy_ramdump_device(struct icnss_ramdump_info *ramdump_info
 
 	device_unregister(ramdump_info->dev);
 
-	ida_simple_remove(&rd_minor_id, ramdump_info->minor);
+	ida_free(&rd_minor_id, ramdump_info->minor);
 
 	kfree(ramdump_info);
 }
@@ -5240,16 +5239,16 @@ static void icnss_unregister_power_supply_notifier(struct icnss_priv *priv)
 	}
 }
 
-static int icnss_remove(struct platform_device *pdev)
+static void icnss_remove(struct platform_device *pdev)
 {
 	struct icnss_priv *priv = dev_get_drvdata(&pdev->dev);
 
 	icnss_pr_info("Removing driver: state: 0x%lx\n", priv->state);
 
-	del_timer(&priv->recovery_timer);
+	timer_delete(&priv->recovery_timer);
 
 	if (priv->wpss_self_recovery_enabled)
-		del_timer(&priv->wpss_ssr_timer);
+		timer_delete(&priv->wpss_ssr_timer);
 
 	device_init_wakeup(&priv->pdev->dev, false);
 
@@ -5313,12 +5312,11 @@ static int icnss_remove(struct platform_device *pdev)
 
 	dev_set_drvdata(&pdev->dev, NULL);
 
-	return 0;
 }
 
 void icnss_recovery_timeout_hdlr(struct timer_list *t)
 {
-	struct icnss_priv *priv = from_timer(priv, t, recovery_timer);
+	struct icnss_priv *priv = priv = timer_container_of(priv, t, recovery_timer);
 
 	/* This is to handle if slate is not up and modem SSR is triggered */
 	if (priv->is_slate_rfa && !test_bit(ICNSS_SLATE_UP, &priv->state))
@@ -5330,7 +5328,7 @@ void icnss_recovery_timeout_hdlr(struct timer_list *t)
 
 void icnss_wpss_ssr_timeout_hdlr(struct timer_list *t)
 {
-	struct icnss_priv *priv = from_timer(priv, t, wpss_ssr_timer);
+	struct icnss_priv *priv = priv = timer_container_of(priv, t, wpss_ssr_timer);
 
 	icnss_pr_err("Timeout waiting for WPSS SSR notification 0x%lx\n",
 		      priv->state);

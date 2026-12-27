@@ -1,3 +1,4 @@
+#include <linux/mhi.h>
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Copyright (c) 2016-2021, The Linux Foundation. All rights reserved.
@@ -1874,7 +1875,7 @@ int cnss_pci_shutdown_cleanup(struct cnss_pci_data *pci_priv)
 		return -ENODEV;
 	}
 
-	ret = del_timer(&pci_priv->dev_rddm_timer);
+	ret = timer_delete(&pci_priv->dev_rddm_timer);
 	cnss_pr_dbg("%s RDDM timer deleted", ret ? "Active" : "Inactive");
 	return ret;
 }
@@ -2727,7 +2728,7 @@ retry:
 	mod_timer(&pci_priv->boot_debug_timer,
 		  jiffies + msecs_to_jiffies(BOOT_DEBUG_TIMEOUT_MS));
 	ret = cnss_pci_set_mhi_state(pci_priv, CNSS_MHI_POWER_ON);
-	del_timer_sync(&pci_priv->boot_debug_timer);
+	timer_delete_sync(&pci_priv->boot_debug_timer);
 	if (ret == 0)
 		cnss_wlan_adsp_pc_enable(pci_priv, false);
 
@@ -3620,7 +3621,7 @@ static int cnss_qca6290_shutdown(struct cnss_pci_data *pci_priv)
 	     test_bit(CNSS_DRIVER_IDLE_SHUTDOWN, &plat_priv->driver_state) ||
 	     test_bit(CNSS_IN_COLD_BOOT_CAL, &plat_priv->driver_state)) &&
 	    test_bit(CNSS_DEV_ERR_NOTIFY, &plat_priv->driver_state)) {
-		del_timer(&pci_priv->dev_rddm_timer);
+		timer_delete(&pci_priv->dev_rddm_timer);
 		cnss_pci_collect_dump_info(pci_priv, false);
 
 		if (!plat_priv->recovery_enabled)
@@ -3866,7 +3867,7 @@ static void cnss_wlan_reg_driver_work(struct work_struct *work)
 			return;
 		}
 
-		del_timer(&plat_priv->fw_boot_timer);
+		timer_delete(&plat_priv->fw_boot_timer);
 		if (test_bit(CNSS_IN_COLD_BOOT_CAL, &plat_priv->driver_state) &&
 		    !test_bit(CNSS_IN_REBOOT, &plat_priv->driver_state)) {
 			cnss_pr_err("Timeout waiting for calibration to complete\n");
@@ -4818,7 +4819,7 @@ int cnss_pci_force_wake_request(struct device *dev)
 	if (test_bit(CNSS_DEV_ERR_NOTIFY, &plat_priv->driver_state))
 		return -EAGAIN;
 
-	mhi_device_get(mhi_ctrl->mhi_dev);
+	mhi_device_get_sync(mhi_ctrl->mhi_dev);
 
 	return 0;
 }
@@ -5648,7 +5649,7 @@ int cnss_get_soc_info(struct device *dev, struct cnss_soc_info *info)
 	info->board_id = plat_priv->board_info.board_id;
 	info->soc_id = plat_priv->soc_info.soc_id;
 	info->fw_version = plat_priv->fw_version_info.fw_version;
-	strlcpy(info->fw_build_timestamp,
+	strscpy(info->fw_build_timestamp,
 		plat_priv->fw_version_info.fw_build_timestamp,
 		sizeof(info->fw_build_timestamp));
 	memcpy(&info->device_version, &plat_priv->device_version,
@@ -6203,7 +6204,7 @@ int cnss_pci_recover_link_down(struct cnss_pci_data *pci_priv)
 	ret = cnss_resume_pci_link(pci_priv);
 	if (ret) {
 		cnss_pr_err("Failed to resume PCI link, err = %d\n", ret);
-		del_timer(&pci_priv->dev_rddm_timer);
+		timer_delete(&pci_priv->dev_rddm_timer);
 		return ret;
 	}
 
@@ -6215,7 +6216,7 @@ retry:
 	msleep(RDDM_LINK_RECOVERY_RETRY_DELAY_MS);
 	mhi_ee = mhi_get_exec_env(pci_priv->mhi_ctrl);
 	if (mhi_ee == MHI_EE_RDDM) {
-		del_timer(&pci_priv->dev_rddm_timer);
+		timer_delete(&pci_priv->dev_rddm_timer);
 		cnss_pr_info("Device in RDDM after link recovery, try to collect dump\n");
 		cnss_schedule_recovery(&pci_priv->pci_dev->dev,
 				       CNSS_REASON_RDDM);
@@ -6884,7 +6885,7 @@ static char *cnss_mhi_notify_status_to_str(enum mhi_callback status)
 static void cnss_dev_rddm_timeout_hdlr(struct timer_list *t)
 {
 	struct cnss_pci_data *pci_priv =
-		from_timer(pci_priv, t, dev_rddm_timer);
+		pci_priv = timer_container_of(pci_priv, t, dev_rddm_timer);
 	enum mhi_ee_type mhi_ee;
 
 	if (!pci_priv)
@@ -6914,7 +6915,7 @@ static void cnss_dev_rddm_timeout_hdlr(struct timer_list *t)
 static void cnss_boot_debug_timeout_hdlr(struct timer_list *t)
 {
 	struct cnss_pci_data *pci_priv =
-		from_timer(pci_priv, t, boot_debug_timer);
+		pci_priv = timer_container_of(pci_priv, t, boot_debug_timer);
 
 	if (!pci_priv)
 		return;
@@ -6948,7 +6949,7 @@ static int cnss_pci_handle_mhi_sys_err(struct cnss_pci_data *pci_priv)
 
 	cnss_ignore_qmi_failure(true);
 	set_bit(CNSS_DEV_ERR_NOTIFY, &plat_priv->driver_state);
-	del_timer(&plat_priv->fw_boot_timer);
+	timer_delete(&plat_priv->fw_boot_timer);
 	reinit_completion(&pci_priv->wake_event_complete);
 	mod_timer(&pci_priv->dev_rddm_timer,
 		  jiffies + msecs_to_jiffies(DEV_RDDM_TIMEOUT));
@@ -6987,7 +6988,7 @@ static void cnss_mhi_notify_status(struct mhi_controller *mhi_ctrl,
 	case MHI_CB_FATAL_ERROR:
 		cnss_ignore_qmi_failure(true);
 		set_bit(CNSS_DEV_ERR_NOTIFY, &plat_priv->driver_state);
-		del_timer(&plat_priv->fw_boot_timer);
+		timer_delete(&plat_priv->fw_boot_timer);
 		cnss_pci_update_status(pci_priv, CNSS_FW_DOWN);
 		cnss_reason = CNSS_REASON_DEFAULT;
 		break;
@@ -6997,8 +6998,8 @@ static void cnss_mhi_notify_status(struct mhi_controller *mhi_ctrl,
 	case MHI_CB_EE_RDDM:
 		cnss_ignore_qmi_failure(true);
 		set_bit(CNSS_DEV_ERR_NOTIFY, &plat_priv->driver_state);
-		del_timer(&plat_priv->fw_boot_timer);
-		del_timer(&pci_priv->dev_rddm_timer);
+		timer_delete(&plat_priv->fw_boot_timer);
+		timer_delete(&pci_priv->dev_rddm_timer);
 		cnss_pci_update_status(pci_priv, CNSS_FW_DOWN);
 		cnss_reason = CNSS_REASON_RDDM;
 		break;
@@ -7137,7 +7138,8 @@ static inline int __cnss_get_mhi_soc_info(struct mhi_controller *mhi_ctrl)
 #define SOC_HW_VERSION_MINOR_VER_BMSK (0x000000FF)
 #define SOC_HW_VERSION_MINOR_VER_SHFT (0)
 
-static int __cnss_get_mhi_soc_info(struct mhi_controller *mhi_ctrl)
+static int __cnss_get_mhi_soc_info(struct cnss_plat_data *plat_priv,
+					struct mhi_controller *mhi_ctrl)
 {
 	u32 soc_info;
 	int ret;
@@ -7148,13 +7150,13 @@ static int __cnss_get_mhi_soc_info(struct mhi_controller *mhi_ctrl)
 	if (ret)
 		return ret;
 
-	mhi_ctrl->family_number = (soc_info & SOC_HW_VERSION_FAM_NUM_BMSK) >>
+	plat_priv->device_version.family_number = (soc_info & SOC_HW_VERSION_FAM_NUM_BMSK) >>
 		SOC_HW_VERSION_FAM_NUM_SHFT;
-	mhi_ctrl->device_number = (soc_info & SOC_HW_VERSION_DEV_NUM_BMSK) >>
+	plat_priv->device_version.device_number = (soc_info & SOC_HW_VERSION_DEV_NUM_BMSK) >>
 		SOC_HW_VERSION_DEV_NUM_SHFT;
-	mhi_ctrl->major_version = (soc_info & SOC_HW_VERSION_MAJOR_VER_BMSK) >>
+	plat_priv->device_version.major_version = (soc_info & SOC_HW_VERSION_MAJOR_VER_BMSK) >>
 		SOC_HW_VERSION_MAJOR_VER_SHFT;
-	mhi_ctrl->minor_version = (soc_info & SOC_HW_VERSION_MINOR_VER_BMSK) >>
+	plat_priv->device_version.minor_version = (soc_info & SOC_HW_VERSION_MINOR_VER_BMSK) >>
 		SOC_HW_VERSION_MINOR_VER_SHFT;
 	return 0;
 }
@@ -7165,16 +7167,12 @@ static int cnss_get_mhi_soc_info(struct cnss_plat_data *plat_priv,
 {
 	int ret = 0;
 
-	ret = __cnss_get_mhi_soc_info(mhi_ctrl);
+	ret = __cnss_get_mhi_soc_info(plat_priv, mhi_ctrl);
 	if (ret) {
 		cnss_pr_err("failed to get mhi soc info, ret %d\n", ret);
 		goto exit;
 	}
 
-	plat_priv->device_version.family_number = mhi_ctrl->family_number;
-	plat_priv->device_version.device_number = mhi_ctrl->device_number;
-	plat_priv->device_version.major_version = mhi_ctrl->major_version;
-	plat_priv->device_version.minor_version = mhi_ctrl->minor_version;
 
 	cnss_pr_dbg("Get device version info, family number: 0x%x, device number: 0x%x, major version: 0x%x, minor version: 0x%x\n",
 		    plat_priv->device_version.family_number,
@@ -7189,7 +7187,7 @@ exit:
 	return ret;
 }
 
-static bool cnss_is_tme_supported(struct cnss_pci_data *pci_priv)
+static __maybe_unused bool cnss_is_tme_supported(struct cnss_pci_data *pci_priv)
 {
 	if (!pci_priv) {
 		cnss_pr_dbg("pci_priv is NULL");
@@ -7335,7 +7333,6 @@ static int cnss_pci_register_mhi(struct cnss_pci_data *pci_priv)
 		cnss_mhi_config = &cnss_mhi_config_no_diag;
 	}
 
-	mhi_ctrl->tme_supported_image = cnss_is_tme_supported(pci_priv);
 
 	ret = mhi_register_controller(mhi_ctrl, cnss_mhi_config);
 	if (ret) {
@@ -7994,8 +7991,8 @@ static void cnss_pci_remove(struct pci_dev *pci_dev)
 	case MANGO_DEVICE_ID:
 	case PEACH_DEVICE_ID:
 		cnss_pci_wake_gpio_deinit(pci_priv);
-		del_timer(&pci_priv->boot_debug_timer);
-		del_timer(&pci_priv->dev_rddm_timer);
+		timer_delete(&pci_priv->boot_debug_timer);
+		timer_delete(&pci_priv->dev_rddm_timer);
 		break;
 	default:
 		break;

@@ -88,7 +88,7 @@ static void * process_dhcp_ack(void *ptr)
 	protocol = UDP_PROTOCOL;
 	port_no = DHCP_SERVER_PORT;
 
-	strlcpy(ifname, get_main_ifname(dut), sizeof(ifname));
+	strscpy(ifname, get_main_ifname(dut), sizeof(ifname));
 
 	/* gives the network mask for ifname essential for applying filter */
 	pcap_lookupnet(ifname, &pcap_netp, &pcap_maskp, pcap_err);
@@ -170,7 +170,7 @@ static void * process_dhcp_ack(void *ptr)
 		}
 
 		ip.s_addr = dhcp->your_ip;
-		strlcpy(your_ip, inet_ntoa(ip), sizeof(your_ip));
+		strscpy(your_ip, inet_ntoa(ip), sizeof(your_ip));
 
 		val = get_dhcp_option(dhcp->options, DHCP_OPT_SUBNET_MASK,
 				      option_len);
@@ -181,7 +181,7 @@ static void * process_dhcp_ack(void *ptr)
 		}
 
 		memcpy(&(ip.s_addr), (val + 2), val[1]);
-		strlcpy(mask, inet_ntoa(ip), sizeof(mask));
+		strscpy(mask, inet_ntoa(ip), sizeof(mask));
 
 		val = get_dhcp_option(dhcp->options, DHCP_OPT_ROUTER,
 				      option_len);
@@ -191,7 +191,7 @@ static void * process_dhcp_ack(void *ptr)
 			continue;
 		}
 		memcpy(&(ip.s_addr), val + 2, val[1]);
-		strlcpy(router, inet_ntoa(ip), sizeof(router));
+		strscpy(router, inet_ntoa(ip), sizeof(router));
 
 		sigma_dut_print(dut, DUT_MSG_DEBUG,
 				"OP: %d, your_ip: %s, netmask: %s, router: %s",

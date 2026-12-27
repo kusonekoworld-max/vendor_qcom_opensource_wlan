@@ -64,15 +64,8 @@ static inline void dp_rx_napi_gro_flush(struct napi_struct *napi,
 					enum dp_rx_gro_flush_code flush_code)
 {
 	if (napi->poll) {
-		/* Skipping GRO flush in low TPUT */
-		if (flush_code != DP_RX_GRO_LOW_TPUT_FLUSH)
-			napi_gro_flush(napi, false);
-
-		if (napi->rx_count) {
-			netif_receive_skb_list(&napi->rx_list);
-			qdf_init_list_head(&napi->rx_list);
-			napi->rx_count = 0;
-		}
+		/* 6.18: napi_gro_flush() removed; the NAPI core flushes GRO
+		 * through gro_normal_list() in napi_complete_done(). */
 	}
 }
 #else

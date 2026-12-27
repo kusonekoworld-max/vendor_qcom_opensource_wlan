@@ -199,7 +199,7 @@ int get_hwaddr(const char *ifname, unsigned char *hwaddr)
 	if (s < 0)
 		return -1;
 	memset(&ifr, 0, sizeof(ifr));
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	if (ioctl(s, SIOCGIFHWADDR, &ifr) < 0) {
 		perror("ioctl");
 		close(s);
@@ -983,7 +983,7 @@ static int get_bitmap_from_punct_chlist(struct sigma_dut *dut,
 		char *saveptr = NULL;
 		int channel, i;
 
-		strlcpy(token, punct_channel_list, sizeof(token));
+		strscpy(token, punct_channel_list, sizeof(token));
 		current_channel = strtok_r(token, " ", &saveptr);
 		while (current_channel) {
 			channel = atoi(current_channel);
@@ -1464,7 +1464,7 @@ static enum sigma_cmd_result cmd_ap_set_wireless(struct sigma_dut *dut,
 
 		if (strlen(val) >= sizeof(token))
 			return INVALID_SEND_STATUS;
-		strlcpy(token, val, sizeof(token));
+		strscpy(token, val, sizeof(token));
 		result = strtok_r(token, ";", &saveptr);
 		if (!result) {
 			send_resp(dut, conn, SIGMA_ERROR,
@@ -2814,7 +2814,7 @@ static enum sigma_cmd_result cmd_ap_set_security(struct sigma_dut *dut,
 			if (strlen(val) >
 			    sizeof(dut->ap_tag_passphrase[wlan_tag - 2]) - 1)
 				return -1;
-			strlcpy(dut->ap_tag_passphrase[wlan_tag - 2], val,
+			strscpy(dut->ap_tag_passphrase[wlan_tag - 2], val,
 				sizeof(dut->ap_tag_passphrase[wlan_tag - 2]));
 		}
 
@@ -3132,7 +3132,7 @@ static enum sigma_cmd_result cmd_ap_set_security(struct sigma_dut *dut,
 	if (val) {
 		if (strlen(val) != 64)
 			return -1;
-		strlcpy(dut->ap_psk, val, sizeof(dut->ap_psk));
+		strscpy(dut->ap_psk, val, sizeof(dut->ap_psk));
 	}
 
 	if (dut->program == PROGRAM_OCE && dut->dev_role == DEVROLE_STA_CFON)
@@ -4415,7 +4415,7 @@ static int owrt_ap_config_vap(struct sigma_dut *dut)
 
 				memset(&ifr, 0, sizeof(ifr));
 				ifname = "br-lan";
-				strlcpy(ifr.ifr_name, ifname,
+				strscpy(ifr.ifr_name, ifname,
 					sizeof(ifr.ifr_name));
 				if (ioctl(s, SIOCGIFADDR, &ifr) < 0) {
 					perror("ioctl");
@@ -5108,7 +5108,7 @@ static int owrt_ap_config_vap_anqp(struct sigma_dut *dut)
 
 	memset(&ifr, 0, sizeof(ifr));
 	ifname = "ath0";
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	if (ioctl(s, SIOCGIFHWADDR, &ifr) < 0) {
 		perror("ioctl");
 		close(s);
@@ -5118,7 +5118,7 @@ static int owrt_ap_config_vap_anqp(struct sigma_dut *dut)
 
 	memset(&ifr, 0, sizeof(ifr));
 	ifname = "ath01";
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	if (ioctl(s, SIOCGIFHWADDR, &ifr) < 0) {
 		perror("ioctl");
 		close(s);
@@ -11225,7 +11225,7 @@ static enum sigma_cmd_result cmd_ap_reset_default(struct sigma_dut *dut,
 
 		dut->ap_key_mgmt = AP_WPA2_PSK;
 		dut->ap_cipher = AP_GCMP_128;
-		strlcpy(dut->ap_passphrase, passphrase,
+		strscpy(dut->ap_passphrase, passphrase,
 			sizeof(dut->ap_passphrase));
 		sigma_dut_print(dut, DUT_MSG_DEBUG,
 				"60G WPS: configure secure AP with random passphrase");
@@ -11467,7 +11467,7 @@ static int ap_inject_frame(struct sigma_dut *dut, struct sigma_conn *conn,
 	if (s < 0)
 		return -1;
 	memset(&ifr, 0, sizeof(ifr));
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	if (ioctl(s, SIOCGIFHWADDR, &ifr) < 0) {
 		perror("ioctl");
 		close(s);
@@ -12456,7 +12456,7 @@ static enum sigma_cmd_result cmd_ap_get_mac_address(struct sigma_dut *dut,
 	if (s < 0)
 		return -1;
 	memset(&ifr, 0, sizeof(ifr));
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	if (ioctl(s, SIOCGIFHWADDR, &ifr) < 0) {
 		perror("ioctl");
 		close(s);
@@ -12757,7 +12757,7 @@ static enum sigma_cmd_result cmd_ap_set_hs2(struct sigma_dut *dut,
 				  "errorCode,PLMN_MCC too long");
 			return 0;
 		}
-		strlcpy(mcc, val, sizeof(mcc));
+		strscpy(mcc, val, sizeof(mcc));
 		start = mcc;
 		while ((end = strchr(start, ';'))) {
 			/* process all except the last */
@@ -12801,7 +12801,7 @@ static enum sigma_cmd_result cmd_ap_set_hs2(struct sigma_dut *dut,
 				  "errorCode,PLMN_MNC too long");
 			return 0;
 		}
-		strlcpy(mnc, val, sizeof(mnc));
+		strscpy(mnc, val, sizeof(mnc));
 		start = mnc;
 		while ((end = strchr(start, ';'))) {
 			*end = '\0';
@@ -12933,7 +12933,7 @@ static enum sigma_cmd_result cmd_ap_set_hs2(struct sigma_dut *dut,
 	val = get_param(cmd, "OSU_SSID");
 	if (val) {
 		if (strlen(val) > 0 && strlen(val) <= 32) {
-			strlcpy(dut->ap_osu_ssid, val,
+			strscpy(dut->ap_osu_ssid, val,
 				sizeof(dut->ap_osu_ssid));
 			sigma_dut_print(dut, DUT_MSG_INFO,
 					"ap_osu_ssid %s",
@@ -13180,10 +13180,10 @@ static enum sigma_cmd_result cmd_ap_wps_enter_pin(struct sigma_dut *dut,
 	sigma_dut_print(dut, DUT_MSG_DEBUG,
 			"Authorize a client to join with WPS PIN %s", pin);
 
-	strlcpy(wps_pin, pin, sizeof(wps_pin));
+	strscpy(wps_pin, pin, sizeof(wps_pin));
 	/* we need to tolerate extra '-' characters entered */
 	str_remove_chars(wps_pin, '-');
-	strlcpy(dut->wps_pin, wps_pin, sizeof(dut->wps_pin));
+	strscpy(dut->wps_pin, wps_pin, sizeof(dut->wps_pin));
 	dut->wps_method = WFA_CS_WPS_PIN_KEYPAD;
 
 	return 1;

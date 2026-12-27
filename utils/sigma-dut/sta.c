@@ -999,7 +999,7 @@ int get_ip_config(struct sigma_dut *dut, const char *ifname, char *buf,
 		struct sockaddr_in saddr;
 
 		memset(&ifr, 0, sizeof(ifr));
-		strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+		strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 		if (ioctl(s, SIOCGIFADDR, &ifr) < 0) {
 			sigma_dut_print(dut, DUT_MSG_INFO, "Failed to get "
 					"%s IP address: %s",
@@ -1007,13 +1007,13 @@ int get_ip_config(struct sigma_dut *dut, const char *ifname, char *buf,
 		} else {
 			memcpy(&saddr, &ifr.ifr_addr,
 			       sizeof(struct sockaddr_in));
-			strlcpy(ip, inet_ntoa(saddr.sin_addr), sizeof(ip));
+			strscpy(ip, inet_ntoa(saddr.sin_addr), sizeof(ip));
 		}
 
 		if (ioctl(s, SIOCGIFNETMASK, &ifr) == 0) {
 			memcpy(&saddr, &ifr.ifr_addr,
 			       sizeof(struct sockaddr_in));
-			strlcpy(mask, inet_ntoa(saddr.sin_addr), sizeof(mask));
+			strscpy(mask, inet_ntoa(saddr.sin_addr), sizeof(mask));
 		}
 		close(s);
 	}
@@ -1034,13 +1034,13 @@ int get_ip_config(struct sigma_dut *dut, const char *ifname, char *buf,
 
 	snprintf(tmp, sizeof(tmp), "dhcp.%s.dns1", ifname);
 	if (property_get(tmp, prop, NULL) != 0)
-		strlcpy(dns, prop, sizeof(dns));
+		strscpy(dns, prop, sizeof(dns));
 	else if (property_get("net.dns1", prop, NULL) != 0)
-		strlcpy(dns, prop, sizeof(dns));
+		strscpy(dns, prop, sizeof(dns));
 
 	snprintf(tmp, sizeof(tmp), "dhcp.%s.dns2", ifname);
 	if (property_get(tmp, prop, NULL) != 0)
-		strlcpy(sec_dns, prop, sizeof(sec_dns));
+		strscpy(sec_dns, prop, sizeof(sec_dns));
 #else /* ANDROID */
 #ifdef __linux__
 	if (get_driver_type(dut) == DRIVER_OPENWRT)
@@ -1087,9 +1087,9 @@ int get_ip_config(struct sigma_dut *dut, const char *ifname, char *buf,
 				pos2++;
 			}
 			if (!dns[0])
-				strlcpy(dns, pos, sizeof(dns));
+				strscpy(dns, pos, sizeof(dns));
 			else if (!sec_dns[0])
-				strlcpy(sec_dns, pos, sizeof(sec_dns));
+				strscpy(sec_dns, pos, sizeof(sec_dns));
 		}
 		fclose(f);
 	}
@@ -1852,7 +1852,7 @@ static enum sigma_cmd_result cmd_sta_get_bssid(struct sigma_dut *dut,
 
 	if (get_wpa_status(get_station_ifname(dut), "bssid",
 			   bssid, sizeof(bssid)) < 0)
-		strlcpy(bssid, "00:00:00:00:00:00", sizeof(bssid));
+		strscpy(bssid, "00:00:00:00:00:00", sizeof(bssid));
 
 	snprintf(resp, sizeof(resp), "bssid,%s", bssid);
 	send_resp(dut, conn, SIGMA_COMPLETE, resp);
@@ -2698,9 +2698,9 @@ static enum sigma_cmd_result set_trust_root_system(struct sigma_dut *dut,
 
 	snprintf(buf, sizeof(buf), "%s/certs", sigma_cert_path);
 	if (!file_exists(buf))
-		strlcpy(buf, "/system/etc/security/cacerts", sizeof(buf));
+		strscpy(buf, "/system/etc/security/cacerts", sizeof(buf));
 	if (!file_exists(buf))
-		strlcpy(buf, "/etc/ssl/certs", sizeof(buf));
+		strscpy(buf, "/etc/ssl/certs", sizeof(buf));
 	if (!file_exists(buf)) {
 		char msg[300];
 
@@ -2831,7 +2831,7 @@ static int set_eap_common(struct sigma_dut *dut, struct sigma_conn *conn,
 
 		erp = 1;
 	} else if (!akm) {
-		strlcpy(buf, "WPA-EAP", sizeof(buf));
+		strscpy(buf, "WPA-EAP", sizeof(buf));
 
 		if (dut->sta_pmf == STA_PMF_OPTIONAL)
 			strlcat(buf, " WPA-EAP-SHA256", sizeof(buf));
@@ -5003,9 +5003,9 @@ static int add_nft_rule(struct sigma_dut *dut,
 	enum ip_version ip_ver = dscp_policy->ip_version;
 
 	if (ip_ver == IPV6)
-		strlcpy(ip, "ip6", sizeof(ip));
+		strscpy(ip, "ip6", sizeof(ip));
 	else
-		strlcpy(ip, "ip", sizeof(ip));
+		strscpy(ip, "ip", sizeof(ip));
 
 	ret = snprintf(table_name, sizeof(table_name),
 		       "wifi_%s_dscp_policy_%d_%s",
@@ -5839,7 +5839,7 @@ static enum sigma_cmd_result cmd_sta_associate(struct sigma_dut *dut,
 				end = strchr(pos, ' ');
 				if (end)
 					*end = '\0';
-				strlcpy(dut->server_cert_hash, pos,
+				strscpy(dut->server_cert_hash, pos,
 					sizeof(dut->server_cert_hash));
 				sigma_dut_print(dut, DUT_MSG_DEBUG,
 						"Server certificate hash: %s",
@@ -6385,7 +6385,7 @@ static void ath_sta_set_noack(struct sigma_dut *dut, const char *intf,
 	char *result;
 	char *saveptr;
 
-	strlcpy(token, val, sizeof(token));
+	strscpy(token, val, sizeof(token));
 	token[sizeof(token) - 1] = '\0';
 	result = strtok_r(token, ":", &saveptr);
 	while (result) {
@@ -6966,7 +6966,7 @@ static void wcn_sta_set_noack(struct sigma_dut *dut, const char *intf,
 	char *saveptr;
 	enum qca_wlan_ac_type ac = QCA_WLAN_AC_BE;
 
-	strlcpy(token, val, sizeof(token));
+	strscpy(token, val, sizeof(token));
 	token[sizeof(token) - 1] = '\0';
 	result = strtok_r(token, ":", &saveptr);
 	while (result) {
@@ -8857,7 +8857,7 @@ static int sta_set_60g_pcp(struct sigma_dut *dut, struct sigma_conn *conn,
 			return -1;
 		}
 
-		strlcpy(dut->ap_ssid, val, sizeof(dut->ap_ssid));
+		strscpy(dut->ap_ssid, val, sizeof(dut->ap_ssid));
 	}
 
 	val = get_param(cmd, "CHANNEL");
@@ -9618,7 +9618,7 @@ static enum sigma_cmd_result sta_get_pmk(struct sigma_dut *dut,
 		return STATUS_SENT_ERROR;
 	}
 	if (ap_mld_mac)
-		strlcpy(bssid, ap_mld_mac, sizeof(bssid));
+		strscpy(bssid, ap_mld_mac, sizeof(bssid));
 
 	pos = buf;
 	while (pos) {
@@ -12532,7 +12532,7 @@ cmd_sta_set_wireless_vht(struct sigma_dut *dut, struct sigma_conn *conn,
 		int value, config_val = 0;
 		char *saveptr;
 
-		strlcpy(token, val, sizeof(token));
+		strscpy(token, val, sizeof(token));
 		result = strtok_r(token, delim, &saveptr);
 
 		/* Extract the NSS information */
@@ -12599,7 +12599,7 @@ cmd_sta_set_wireless_vht(struct sigma_dut *dut, struct sigma_conn *conn,
 		unsigned int vht_mcsmap = 0;
 		char *saveptr;
 
-		strlcpy(token, val, sizeof(token));
+		strscpy(token, val, sizeof(token));
 		result = strtok_r(token, ";", &saveptr);
 		if (!result) {
 			sigma_dut_print(dut, DUT_MSG_ERROR,
@@ -14529,7 +14529,7 @@ static int cmd_sta_send_frame_hs2_arpannounce(struct sigma_dut *dut,
 	}
 
 	memset(&ifr, 0, sizeof(ifr));
-	strlcpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
+	strscpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name));
 	if (ioctl(s, SIOCGIFADDR, &ifr) < 0) {
 		sigma_dut_print(dut, DUT_MSG_INFO,
 				"Failed to get %s IP address: %s",
@@ -14540,7 +14540,7 @@ static int cmd_sta_send_frame_hs2_arpannounce(struct sigma_dut *dut,
 	close(s);
 
 	memcpy(&saddr, &ifr.ifr_addr, sizeof(struct sockaddr_in));
-	strlcpy(ip, inet_ntoa(saddr.sin_addr), sizeof(ip));
+	strscpy(ip, inet_ntoa(saddr.sin_addr), sizeof(ip));
 
 	snprintf(buf, sizeof(buf), "arping -I %s -s %s %s -c 4", ifname, ip,
 		 ip);
@@ -17031,7 +17031,7 @@ wcn_sta_set_rfeature_he(const char *intf, struct sigma_dut *dut,
 		uint8_t num_links = 0;
 		uint8_t link_addr[2][6];
 
-		strlcpy(value, val, sizeof(value));
+		strscpy(value, val, sizeof(value));
 		result = strtok_r(value, " ", &saveptr);
 		if (!result) {
 			send_resp(dut, conn, SIGMA_ERROR,
@@ -17403,7 +17403,7 @@ static int cmd_sta_set_power_save_wcn(const char *intf, struct sigma_dut *dut,
 			char link[3];
 			uint8_t link_id[2];
 
-			strlcpy(value, link_mac, sizeof(value));
+			strscpy(value, link_mac, sizeof(value));
 			result = strtok_r(value, " ", &saveptr);
 			if (!result) {
 				send_resp(dut, conn, SIGMA_ERROR,
@@ -17882,7 +17882,7 @@ cmd_sta_set_rfeature_qm(const char *intf, struct sigma_dut *dut,
 		if (strlen(val) >= sizeof(dut->qm_domain_name))
 			return ERROR_SEND_STATUS;
 
-		strlcpy(dut->qm_domain_name, val, sizeof(dut->qm_domain_name));
+		strscpy(dut->qm_domain_name, val, sizeof(dut->qm_domain_name));
 		return SUCCESS_SEND_STATUS;
 	}
 

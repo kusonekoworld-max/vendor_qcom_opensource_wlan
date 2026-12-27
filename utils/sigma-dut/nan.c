@@ -861,10 +861,10 @@ static int sigma_nan_subscribe_request(struct sigma_dut *dut,
 	}
 
 	if (service_name) {
-		strlcpy((char *) req.service_name, service_name,
+		strscpy((char *) req.service_name, service_name,
 			strlen(service_name) + 1);
 		req.service_name_len = strlen(service_name);
-		strlcpy((char *) global_subscribe_service_name, service_name,
+		strscpy((char *) global_subscribe_service_name, service_name,
 			sizeof(global_subscribe_service_name));
 		global_subscribe_service_name_len =
 			strlen((char *) global_subscribe_service_name);
@@ -1171,7 +1171,7 @@ static int sigma_nan_data_request(struct sigma_dut *dut,
 	sleep(4);
 
 	init_req.requestor_instance_id = global_match_handle;
-	strlcpy((char *) init_req.ndp_iface, "nan0",
+	strscpy((char *) init_req.ndp_iface, "nan0",
 		sizeof(init_req.ndp_iface));
 
 	if (ndp_resp_mac) {
@@ -1441,7 +1441,7 @@ static int sigma_nan_range_request(struct sigma_dut *dut,
 	req.ssiRequiredForMatchIndication = NAN_SSI_NOT_REQUIRED_IN_MATCH_IND;
 	req.subscribe_match_indicator = NAN_MATCH_ALG_MATCH_CONTINUOUS;
 	req.subscribe_count = 0;
-	strlcpy((char *) req.service_name, DEFAULT_SVC,
+	strscpy((char *) req.service_name, DEFAULT_SVC,
 		NAN_MAX_SERVICE_NAME_LEN);
 	req.service_name_len = strlen((char *) req.service_name);
 
@@ -1478,7 +1478,7 @@ static int sigma_nan_cancel_range(struct sigma_dut *dut,
 	req.publish_type = NAN_PUBLISH_TYPE_UNSOLICITED;
 	req.tx_type = NAN_TX_TYPE_BROADCAST;
 	req.publish_count = 0;
-	strlcpy((char *) req.service_name, DEFAULT_SVC,
+	strscpy((char *) req.service_name, DEFAULT_SVC,
 		NAN_MAX_SERVICE_NAME_LEN);
 	req.service_name_len = strlen((char *) req.service_name);
 	req.publish_id = global_publish_id;
@@ -1673,7 +1673,7 @@ int sigma_nan_pairing_setup(struct sigma_dut *dut, struct sigma_conn *conn,
 		sigma_dut_print(dut, DUT_MSG_INFO,
 				"Pairing request with unmatched peer");
 
-	strlcpy(req.key_info.body.passphrase_info.passphrase,
+	strscpy(req.key_info.body.passphrase_info.passphrase,
 		dut->dev_info.password,
 		sizeof(req.key_info.body.passphrase_info.passphrase));
 
@@ -1785,7 +1785,7 @@ void nan_event_pairing_request_indication(NanPairingRequestInd *event)
 
 	if (msg.nan_pairing_request_type == NAN_PAIRING_SETUP) {
 		msg.key_info.key_type = NAN_SECURITY_KEY_INPUT_PASSPHRASE;
-		strlcpy(msg.key_info.body.passphrase_info.passphrase,
+		strscpy(msg.key_info.body.passphrase_info.passphrase,
 			global_dut->dev_info.password,
 			sizeof(msg.key_info.body.passphrase_info.passphrase));
 
@@ -1982,10 +1982,10 @@ int sigma_nan_publish_request(struct sigma_dut *dut, struct sigma_conn *conn,
 	}
 
 	if (service_name) {
-		strlcpy((char *) req.service_name, service_name,
+		strscpy((char *) req.service_name, service_name,
 			sizeof(req.service_name));
 		req.service_name_len = strlen((char *) req.service_name);
-		strlcpy((char *) global_publish_service_name, service_name,
+		strscpy((char *) global_publish_service_name, service_name,
 			sizeof(global_publish_service_name));
 		global_publish_service_name_len =
 			strlen((char *) global_publish_service_name);
@@ -2086,7 +2086,7 @@ int sigma_nan_publish_request(struct sigma_dut *dut, struct sigma_conn *conn,
 	}
 
 	if (service_name) {
-		strlcpy((char *) req.service_name, service_name,
+		strscpy((char *) req.service_name, service_name,
 			strlen(service_name) + 1);
 		req.service_name_len = strlen(service_name);
 	}
@@ -3499,13 +3499,13 @@ int nan_cmd_sta_exec_action(struct sigma_dut *dut, struct sigma_conn *conn,
 	}
 
 	if (pincode_bstrapmethod) {
-		strlcpy(dut->dev_info.password, pincode_bstrapmethod,
+		strscpy(dut->dev_info.password, pincode_bstrapmethod,
 			sizeof(dut->dev_info.password));
 		dut->dev_info.password_valid = true;
 	}
 
 	if (passphrase_bstrapmethod) {
-		strlcpy(dut->dev_info.password, passphrase_bstrapmethod,
+		strscpy(dut->dev_info.password, passphrase_bstrapmethod,
 			sizeof(dut->dev_info.password));
 		dut->dev_info.password_valid = true;
 	}

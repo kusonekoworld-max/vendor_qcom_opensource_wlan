@@ -468,7 +468,7 @@ wlan_cfg80211_nla_put_u64(struct sk_buff *skb, int attrtype, u64 value)
 static inline ssize_t
 wlan_cfg80211_nla_strscpy(char *dst, const struct nlattr *nla, size_t dstsize)
 {
-	return nla_strlcpy(dst, nla, dstsize);
+	return nla_strscpy(dst, nla, dstsize);
 }
 #else
 static inline ssize_t
@@ -526,7 +526,7 @@ void wlan_cfg80211_ch_switch_notify(struct net_device *dev,
 				    struct cfg80211_chan_def *chandef,
 				    unsigned int link_id)
 {
-	cfg80211_ch_switch_notify(dev, chandef, 0, 0);
+	cfg80211_ch_switch_notify(dev, chandef, 0);
 }
 #endif
 

@@ -852,7 +852,7 @@ static enum sigma_cmd_result cmd_traffic_stop_iperf(struct sigma_dut *dut,
 
 		pos = strstr(buf, " sec  ");
 		if (pos)
-			strlcpy(summary_buf, buf, sizeof(summary_buf));
+			strscpy(summary_buf, buf, sizeof(summary_buf));
 
 		pos = strstr(buf, "clients should use --trip-times");
 		if (pos)
@@ -861,7 +861,7 @@ static enum sigma_cmd_result cmd_traffic_stop_iperf(struct sigma_dut *dut,
 		if (latency_expected) {
 			pos = strstr(buf, "%=");
 			if (pos)
-				strlcpy(histogram_buf, buf,
+				strscpy(histogram_buf, buf,
 					sizeof(histogram_buf));
 		}
 	}

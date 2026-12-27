@@ -1919,11 +1919,7 @@ static void hdd_rxthread_napi_gro_flush(void *data)
 
 	local_bh_disable();
 	/*
-	 * As we are breaking context in Rxthread mode, there is rx_thread NAPI
-	 * corresponds each hif_napi.
-	 */
-	dp_rx_napi_gro_flush(&qca_napii->rx_thread_napi,
-			     DP_RX_GRO_NORMAL_FLUSH);
+	 * As we are breaking context in Rxthread mode);
 	local_bh_enable();
 }
 
@@ -1938,7 +1934,7 @@ static void hdd_hif_napi_gro_flush(void *data)
 	struct qca_napi_info *qca_napii = (struct qca_napi_info *)data;
 
 	local_bh_disable();
-	napi_gro_flush(&qca_napii->napi, false);
+	napi_gro_flush(&qca_napii->napi);
 	local_bh_enable();
 }
 
@@ -3347,7 +3343,7 @@ void hdd_send_rps_ind(struct hdd_adapter *adapter)
 			  i, rps_data.cpu_map_list[i]);
 	}
 
-	strlcpy(rps_data.ifname, adapter->dev->name,
+	strscpy(rps_data.ifname, adapter->dev->name,
 			sizeof(rps_data.ifname));
 	wlan_hdd_send_svc_nlink_msg(hdd_ctxt->radio_index,
 				WLAN_SVC_RPS_ENABLE_IND,
@@ -3393,7 +3389,7 @@ void hdd_send_rps_disable_ind(struct hdd_adapter *adapter)
 
 	qdf_mem_zero(&rps_data.cpu_map_list, sizeof(rps_data.cpu_map_list));
 
-	strlcpy(rps_data.ifname, adapter->dev->name, sizeof(rps_data.ifname));
+	strscpy(rps_data.ifname, adapter->dev->name, sizeof(rps_data.ifname));
 	wlan_hdd_send_svc_nlink_msg(hdd_ctxt->radio_index,
 				    WLAN_SVC_RPS_ENABLE_IND,
 				    &rps_data, sizeof(rps_data));

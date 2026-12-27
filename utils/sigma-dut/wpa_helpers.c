@@ -574,7 +574,7 @@ int get_mlo_link_mac_ap_link(struct sigma_dut *dut, const char *ifname,
 				sigma_dut_print(dut, DUT_MSG_DEBUG,
 						"STA link addr %s",
 						&param[flen2 + 1]);
-				strlcpy(obuf, &param[flen2 + 1], obuf_size);
+				strscpy(obuf, &param[flen2 + 1], obuf_size);
 				return 0;
 			}
 		}
@@ -609,7 +609,7 @@ int get_mlo_link_id_link_mac(struct sigma_dut *dut, const char *ifname,
 	param = strtok_r(buf, "\n", &saveptr);
 	while (param) {
 		if (strncasecmp(param, "link_id", flen2) == 0)
-			strlcpy(obuf, &param[flen2 + 1], obuf_size);
+			strscpy(obuf, &param[flen2 + 1], obuf_size);
 
 		if (strncasecmp(param, "sta_link_addr", flen) == 0) {
 			if (strncasecmp(&param[flen + 1], link_addr, 18) == 0) {

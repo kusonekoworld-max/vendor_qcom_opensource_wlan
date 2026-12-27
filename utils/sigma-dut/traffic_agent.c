@@ -145,7 +145,7 @@ static enum sigma_cmd_result cmd_traffic_agent_config(struct sigma_dut *dut,
 
 	val = get_param(cmd, "tagName");
 	if (val) {
-		strlcpy(s->test_name, val, sizeof(s->test_name));
+		strscpy(s->test_name, val, sizeof(s->test_name));
 		sigma_dut_print(dut, DUT_MSG_DEBUG,
 				"Traffic agent: U-APSD console tagname %s",
 				s->test_name);
@@ -532,7 +532,7 @@ static void send_file(struct sigma_stream *s)
 	if (pkt == NULL)
 		return;
 	memset(pkt, 1, s->payload_size);
-	strlcpy(pkt, "1345678", s->payload_size);
+	strscpy(pkt, "1345678", s->payload_size);
 
 	if (s->frame_rate == 0 && s->no_timestamps) {
 		send_file_fast(s, pkt);
@@ -635,7 +635,7 @@ static void send_periodic_data(struct sigma_stream *s)
 	if (pkt == NULL)
 		return;
 	memset(pkt, 1, s->payload_size);
-	strlcpy(pkt, "1345678", s->payload_size);
+	strscpy(pkt, "1345678", s->payload_size);
 
 	if (s->frame_rate == 0 && s->no_timestamps) {
 		send_file_fast(s, pkt);
@@ -788,7 +788,7 @@ static int send_burst(struct sigma_stream *s)
 	}
 	memset(pkt, 0, s->payload_size);
 	/* Fill in the header */
-	strlcpy(pkt, "1345678", s->payload_size);
+	strscpy(pkt, "1345678", s->payload_size);
 
 	gettimeofday(&stop, NULL);
 	stop.tv_sec += s->duration;
@@ -933,7 +933,7 @@ static void send_transaction(struct sigma_stream *s)
 		return;
 	}
 	memset(pkt, 1, s->payload_size);
-	strlcpy(pkt, "1345678", s->payload_size);
+	strscpy(pkt, "1345678", s->payload_size);
 
 	gettimeofday(&stop, NULL);
 	stop.tv_sec += s->duration;
@@ -1560,7 +1560,7 @@ cmd_traffic_agent_receive_start(struct sigma_dut *dut, struct sigma_conn *conn,
 		 */
 		s->dut = dut;
 		val = get_param(cmd, "Interface");
-		strlcpy(s->ifname, (val ? val : get_station_ifname(dut)),
+		strscpy(s->ifname, (val ? val : get_station_ifname(dut)),
 			sizeof(s->ifname));
 
 		sigma_dut_print(dut, DUT_MSG_DEBUG, "Traffic agent: start "

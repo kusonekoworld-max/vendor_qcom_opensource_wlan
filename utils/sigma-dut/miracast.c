@@ -127,7 +127,7 @@ static void get_modified_peer_mac_address(struct sigma_dut *dut)
 	}
 
 	peer++;
-	strlcpy(dut->modified_peer_mac_address, peer,
+	strscpy(dut->modified_peer_mac_address, peer,
 		sizeof(dut->modified_peer_mac_address));
 }
 
@@ -175,7 +175,7 @@ static int get_peer_ip_p2p_go(struct sigma_dut *dut, char *ipaddr,
 			if (str1 == NULL)
 				break;
 
-			strlcpy(dummy_macaddress, str1,
+			strscpy(dummy_macaddress, str1,
 				sizeof(dummy_macaddress));
 
 			/* Look for ip address */
@@ -183,7 +183,7 @@ static int get_peer_ip_p2p_go(struct sigma_dut *dut, char *ipaddr,
 			if (str1 == NULL)
 				break;
 
-			strlcpy(ipaddr,str1,32);
+			strscpy(ipaddr,str1,32);
 
 			sigma_dut_print(dut, DUT_MSG_INFO,
 					"Peer IP Address obtained and mac %s %s",
@@ -241,7 +241,7 @@ static int get_peer_ip_p2p_client(struct sigma_dut *dut, char *ipAddr,
 		sigma_dut_print(dut, DUT_MSG_INFO, "Peer IP: %u", ipaddress);
 		if (strlen(ipaddr(serveraddr)) > 8) {
 			/* connected */
-			strlcpy(ipAddr, ipaddr(serveraddr), 16);
+			strscpy(ipAddr, ipaddr(serveraddr), 16);
 			break;
 		}
 		sleep(1);
@@ -319,7 +319,7 @@ static int get_p2p_connection_event(struct sigma_dut *dut,
 	*pos++ = '\0';
 	sigma_dut_print(dut, DUT_MSG_DEBUG, "Group interface %s", ifname);
 
-	strlcpy(output_intf, ifname, size_output_intf);
+	strscpy(output_intf, ifname, size_output_intf);
 
 	mode_string = pos;
 	pos = strchr(mode_string, ' ');
@@ -574,7 +574,7 @@ static void * auto_go_thread_entry(void *ptr)
 	}
 
 	peer++;
-	strlcpy(macaddress, peer, sizeof(macaddress));
+	strscpy(macaddress, peer, sizeof(macaddress));
 	if (get_peer_ip_p2p_go(dut, peer_ip_address, 30) < 0) {
 		sigma_dut_print(dut, DUT_MSG_ERROR, "Could not get peer IP");
 		goto THR_EXIT;
@@ -643,7 +643,7 @@ void miracast_start_autonomous_go(struct sigma_dut *dut,
 				  struct sigma_conn *conn,
 				  struct sigma_cmd *cmd, char *ifname)
 {
-	strlcpy(wfd_ifname, ifname, sizeof(wfd_ifname));
+	strscpy(wfd_ifname, ifname, sizeof(wfd_ifname));
 	(void) pthread_create(&dut->rtsp_thread_handle, NULL,
 			      auto_go_thread_entry, dut);
 }
@@ -759,7 +759,7 @@ int miracast_dev_exec_action(struct sigma_dut *dut, struct sigma_conn *conn,
 
 		sigma_dut_print(dut, DUT_MSG_DEBUG, "MDNS Instance Name = %s",
 				dut->mdns_instance_name);
-		strlcpy(resp_buf, "InstanceName,", sizeof(resp_buf));
+		strscpy(resp_buf, "InstanceName,", sizeof(resp_buf));
 		strlcat(resp_buf + strlen(resp_buf), dut->mdns_instance_name,
 			sizeof(resp_buf) - strlen(resp_buf));
 		send_resp(dut, conn, SIGMA_COMPLETE, resp_buf);
@@ -801,7 +801,7 @@ int miracast_preset_testparameters(struct sigma_dut *dut,
 
 	if (mdns_disc && mdns_role) {
 		if (strlen(string_resp))
-			strlcpy(dut->mdns_instance_name, string_resp,
+			strscpy(dut->mdns_instance_name, string_resp,
 				sizeof(dut->mdns_instance_name));
 		else
 			dut->mdns_instance_name[0] = '\0';
@@ -823,7 +823,7 @@ static int get_p2p_peers(struct sigma_dut *dut, char *respbuf, size_t bufsize)
 
 	if (wpa_command_resp(intf, "P2P_PEER FIRST", addr, 128) >= 0) {
 		addr[17] = '\0';
-		strlcpy(respbuf, addr, bufsize);
+		strscpy(respbuf, addr, bufsize);
 		pos += strlen(respbuf);
 		ret = snprintf(cmd, sizeof(cmd), "P2P_PEER NEXT-%s", addr);
 		if (ret < 0 || ret >= sizeof(cmd))
@@ -1052,7 +1052,7 @@ static enum sigma_cmd_result cmd_start_wfd_connection(struct sigma_dut *dut,
 
 	memset(buf_peer, 0, sizeof(buf_peer));
 	snprintf(command, sizeof(command), "P2P_PEER %s", peer_address);
-	strlcpy(dut->peer_mac_address, peer_address,
+	strscpy(dut->peer_mac_address, peer_address,
 		sizeof(dut->peer_mac_address));
 	if (wpa_command_resp(intf, command, buf_peer, sizeof(buf_peer)) >= 0 &&
 	    strlen(buf_peer) != 0)
@@ -1150,7 +1150,7 @@ static enum sigma_cmd_result cmd_start_wfd_connection(struct sigma_dut *dut,
 		return -1;
 	sigma_dut_print(dut, DUT_MSG_INFO, "p2p_dev_address %s",
 			p2p_dev_address);
-	strlcpy(sig_resp_buf + strlen(sig_resp_buf), p2p_dev_address,
+	strscpy(sig_resp_buf + strlen(sig_resp_buf), p2p_dev_address,
 		sizeof(sig_resp_buf) - strlen(sig_resp_buf));
 
 	res = get_wpa_status(output_intf, "ssid", ssid, sizeof(ssid));
@@ -1234,29 +1234,29 @@ static enum sigma_cmd_result cmd_connect_go_start_wfd(struct sigma_dut *dut,
 	case WFA_CS_WPS_PBC:
 		snprintf(cmd_buf + strlen(cmd_buf),
 			 sizeof(cmd_buf) - strlen(cmd_buf), " pbc");
-		strlcpy(method, "pbc", sizeof(method));
+		strscpy(method, "pbc", sizeof(method));
 		break;
 	case WFA_CS_WPS_PIN_DISPLAY:
 		snprintf(cmd_buf + strlen(cmd_buf),
 			 sizeof(cmd_buf) - strlen(cmd_buf), " %s display",
 			 dut->wps_pin);
-		strlcpy(method, "display", sizeof(method));
+		strscpy(method, "display", sizeof(method));
 		break;
 	case WFA_CS_WPS_PIN_LABEL:
 		snprintf(cmd_buf + strlen(cmd_buf),
 			 sizeof(cmd_buf) - strlen(cmd_buf), " pin label");
-		strlcpy(method, "label", sizeof(method));
+		strscpy(method, "label", sizeof(method));
 		break;
 	case WFA_CS_WPS_PIN_KEYPAD:
 		snprintf(cmd_buf + strlen(cmd_buf),
 			 sizeof(cmd_buf) - strlen(cmd_buf), " %s keypad",
 			 dut->wps_pin);
-		strlcpy(method, "keypad", sizeof(method));
+		strscpy(method, "keypad", sizeof(method));
 		break;
 	default: /* Configuring to PBC */
 		snprintf(cmd_buf + strlen(cmd_buf),
 			 sizeof(cmd_buf) - strlen(cmd_buf), " pbc");
-		strlcpy(method, "pbc", sizeof(method));
+		strscpy(method, "pbc", sizeof(method));
 		break;
 	}
 	snprintf(cmd_buf + strlen(cmd_buf),

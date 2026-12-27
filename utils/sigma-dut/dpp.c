@@ -463,7 +463,7 @@ static int dpp_mdns_discover(struct sigma_dut *dut, enum dpp_mdns_role role,
 		memcpy(hash, bin, bin_len);
 		free(bin);
 	}
-	strlcpy(addr, ipaddr, addr_size);
+	strscpy(addr, ipaddr, addr_size);
 
 #ifdef ANDROID_MDNS
 out:
@@ -763,7 +763,7 @@ dpp_get_local_bootstrap(struct sigma_dut *dut, struct sigma_conn *conn,
 		/* Channel list override (CTT case) - space separated tuple(s)
 		 * of OperatingClass/Channel; convert to wpa_supplicant/hostapd
 		 * format: comma separated tuples */
-		strlcpy(resp, chan_list, sizeof(resp));
+		strscpy(resp, chan_list, sizeof(resp));
 		for (pos = resp; *pos; pos++) {
 			if (*pos == ' ')
 				*pos = ',';
@@ -1906,7 +1906,7 @@ static int dpp_pick_uri_curve(struct sigma_dut *dut, const char *ifname,
 	while (res) {
 		if (strcmp(res, "P-256") != 0) {
 			sigma_dut_print(dut, DUT_MSG_DEBUG, "Selected %s", res);
-			strlcpy(buf, res, buflen);
+			strscpy(buf, res, buflen);
 			return 0;
 		}
 		res = strtok_r(NULL, ":", &saveptr);
@@ -2619,7 +2619,7 @@ static enum sigma_cmd_result dpp_automatic_dpp(struct sigma_dut *dut,
 
 		chan_list = get_param(cmd, "DPPChannelList");
 		if (chan_list) {
-			strlcpy(chan_list2, chan_list, sizeof(chan_list2));
+			strscpy(chan_list2, chan_list, sizeof(chan_list2));
 			for (pos = chan_list2; *pos; pos++) {
 				if (*pos == ' ')
 					*pos = ',';
@@ -2627,7 +2627,7 @@ static enum sigma_cmd_result dpp_automatic_dpp(struct sigma_dut *dut,
 		}
 		alt_chan_list = get_param(cmd, "DPPNFCAltChannelList");
 		if (alt_chan_list) {
-			strlcpy(alt_chan_list2, alt_chan_list,
+			strscpy(alt_chan_list2, alt_chan_list,
 				sizeof(alt_chan_list2));
 			for (pos = alt_chan_list2; *pos; pos++) {
 				if (*pos == ' ')
